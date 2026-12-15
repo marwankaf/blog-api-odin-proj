@@ -11,20 +11,20 @@ export async function getComments(req, res){
 
 export async function createComment(req, res){
     const postId = Number(req.params.postId);
-    const { content, authorId } = req.body;
+    const { content } = req.body;
 
-    if( !content || !authorId ){
-        return res.status(400).json({ message: "Content and authorId are required" });
+    if(!content){
+        return res.status(400).json({ message: "Content is required" });
     }
     
     const post = await prisma.post.findUnique({ where: { id: postId }});
     
-    if(!post){
+    if(!post || (!post.published && req.user.role !== "AUTHOR")){
         return res.status(404).json({ message: "Post not found" });
     }
 
     const comment = await prisma.comment.create({
-        data: { content, postId, authorId: Number(authorId)}
+        data: { content, postId, authorId: req.user.id}
     });
 
     return res.status(201).json(comment);
@@ -32,10 +32,17 @@ export async function createComment(req, res){
 
 export async function updateComment(req, res){
     const id = Number(req.params.commentId);
-    const existing = await prisma.comment.findUnique({ where: { id }});
+    const existing = await prisma.comment.findUnique({
+        where: { id },
+        include: { post: true }
+    });
 
-    if(!existing){
+    if(!existing || (!existing.post.published && req.user.role !== "AUTHOR")){
        return res.status(404).json({ message: "Comment not found"});
+    }
+
+    if(existing.authorId !== req.user.id && req.user.role !== "AUTHOR"){
+       return res.status(403).json({ message: "You can only change your own comments"});
     }
 
     const comment = await prisma.comment.update({
@@ -48,10 +55,17 @@ export async function updateComment(req, res){
 
 export async function deleteComment(req, res){
     const id = Number(req.params.commentId);
-    const existing = await prisma.comment.findUnique({ where: { id }});
+    const existing = await prisma.comment.findUnique({ 
+        where: { id }, 
+        include: { post: true }
+    });
 
-    if(!existing){
+    if(!existing || (!existing.post.published && req.user.role !== "AUTHOR")){
         return res.status(404).json({ message: "Comment not found" });
+    }
+
+    if(existing.authorId !== req.user.id && req.user.role !== "AUTHOR"){
+        return res.status(403).json({ message: "You can only delete your own comments" });
     }
 
     await prisma.comment.delete({ where: { id } });

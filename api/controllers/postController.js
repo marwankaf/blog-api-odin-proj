@@ -1,7 +1,9 @@
 import prisma from '../lib/prisma.js'
 
 export async function getPosts(req,res){
+    const isAuthor = req.user?.role === "AUTHOR"
     const posts = await prisma.post.findMany({
+        where: isAuthor? {}: {published: true},
         orderBy: { createdAt: 'desc' },
         include: { author: { select: { username: true } }},
     });
@@ -13,8 +15,9 @@ export async function getPost(req,res){
         where: { id: Number(req.params.id)},
         include: { author: { select: {username: true } }},
     });
-
-    if(!post){
+    
+    const isAuthor = req.user?.role === "AUTHOR"
+    if(!post || (!post.published && !isAuthor)){
         return res.status(404).json({ message: "Post not found." });
     }
 
@@ -22,14 +25,13 @@ export async function getPost(req,res){
 }
 
 export async function createPost(req, res){
-    const { title, content, authorId } =  req.body;
-    if( !title || !content || !authorId ){
-        return res.status(400).json({ message: "Title, content and authorId are required" });
+    const { title, content } =  req.body;
+    if( !title || !content ){
+        return res.status(400).json({ message: "Title and content are required" });
     }
     const post = await prisma.post.create({
-        data: { title, content, authorId: Number(authorId)}
+        data: { title, content, authorId: req.user.id}
     });
-
     res.status(201).json(post);
 }
 
