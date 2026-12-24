@@ -41,7 +41,7 @@ export async function updateComment(req, res){
        return res.status(404).json({ message: "Comment not found"});
     }
 
-    if(existing.authorId !== req.user.id && req.user.role !== "AUTHOR"){
+    if(existing.authorId !== req.user.id){
        return res.status(403).json({ message: "You can only change your own comments"});
     }
 

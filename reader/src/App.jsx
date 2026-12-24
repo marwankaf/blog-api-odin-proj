@@ -4,6 +4,7 @@ import { apiFetch } from './api.js';
 
 export default function App() {
   const [ user, setUser ] = useState(null);
+  const [ loading, setLoading ] = useState(localStorage.getItem("token") !== null);
 
   useEffect(() => {
     if(!localStorage.getItem("token")){
@@ -11,7 +12,8 @@ export default function App() {
     }
     apiFetch('/auth/me')
       .then(setUser)
-      .catch(() => localStorage.removeItem("token"));
+      .catch(() => localStorage.removeItem("token"))
+      .finally(() => setLoading(false));
   }, [])
 
   function logout(){
@@ -19,25 +21,25 @@ export default function App() {
     setUser(null);
   }
 
+  if(loading) return <p>Loading...</p>
+
   return (
     <>
       <header>
-        <Link to='/' className="logo">My Blog</Link>
+        <Link to='/' className="logo">Penned</Link>
         <nav>
           { user ? (
-
             <>
+              <Link to="/my-posts">My posts</Link>
+              <Link to="/posts/new">New post</Link>
               <span>Logged in as {user.username}</span>
               <button onClick={logout}>Log out</button>
             </>
-
           ) : (
-
             <>
               <Link to="/login">Log in</Link>
               <Link to="/signup">Sign up</Link>
             </>
-
           )
           }
         </nav>

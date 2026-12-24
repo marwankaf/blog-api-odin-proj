@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useOutletContext } from 'react-router';
+import DOMPurify from "dompurify";
 import { apiFetch } from '../api.js';
 
 export default function PostPage(){
@@ -47,7 +48,7 @@ export default function PostPage(){
             <p className='meta'>
                 by {post.author.username} on {new Date(post.createdAt).toLocaleDateString()}
             </p>
-            <p className='content'>{post.content}</p>
+            <div className="content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }} />
 
             <h2>Comments {comments.length}</h2>
             { comments.length === 0 && <p>No comments yet.</p>}
