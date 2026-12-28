@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { apiFetch } from "../api.js";
+import Avatar from "../components/Avatar.jsx";
+import { toPlainText, readingTime, formatDate } from '../text.js';
 
 export default function PostList() {
     const [ posts, setPosts ] = useState([]);
@@ -19,18 +21,23 @@ export default function PostList() {
     if(posts.length === 0) return <p>No posts yet.</p>;
 
     return(
-       <ul className="post-list">
-          {posts.map((post) => (
-            <li key={post.id}>
-                <Link to={`/posts/${post.id}`}>
-                  <h2>{post.title}</h2>
-                </Link>
-                <p className="meta">
-                    by {post.author.username} on {new Date(post.createdAt).toLocaleDateString()}
-                </p>
-            </li>
-          ))}
-       </ul>
+      <>
+        <h1 className="page-label">Latest posts</h1>
+        <ul className="cards">
+            {posts.map((post) => (
+              <li key={post.id}>
+                  <Link to={`/posts/${post.id}`} className="card">
+                    <h2 className="card-title">{post.title}</h2> 
+                    <p className="meta">
+                      <Avatar />
+                      {post.author.username} · {formatDate(post.createdAt)} · {readingTime(post.content)}
+                    </p>
+                    <p className="preview">{toPlainText(post.content)}</p>
+                  </Link>
+              </li>
+            ))}
+        </ul>
+      </>
     );
 }
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { apiFetch } from '../api.js';
+import { toPlainText, formatDate } from '../text.js';
 
 export default function MyPosts() {
     const { user } = useOutletContext();
@@ -51,19 +52,20 @@ export default function MyPosts() {
           {error && <p className='error'>{error}</p>}
           {posts.length === 0 && <p>You have no posts yet.</p>}
 
-          <ul className='post-list'>
+          <ul className='cards'>
             {posts.map((post) => (
-                <li key={post.id}>
+                <li key={post.id} className='card'>
 
-                    <Link to={`/posts/${post.id}`}>
-                      <h2>{post.title}</h2>
+                    <Link to={`/posts/${post.id}`} className='card-link'>
+                      <h2 className='card-title'>{post.title}</h2>
+                      <p className='meta'>
+                         <span className={post.published ? "published badge" : "badge"}>
+                             {post.published ? "Published" : "Draft"}
+                         </span>
+                         {formatDate(post.createdAt)}           
+                      </p>
+                      <p className='preview'>{toPlainText(post.content)}</p>
                     </Link>
-                    <p className='meta'>
-                        <span className={post.published ? "published badge" : "badge"}>
-                            {post.published ? "Published" : "Draft"}
-                        </span>
-                        Written {new Date(post.createdAt).toLocaleDateString()}
-                    </p>
 
                     <div className='actions'>
                         <button onClick={() => togglePublished(post)}>
