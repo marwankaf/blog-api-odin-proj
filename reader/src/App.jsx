@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { apiFetch } from './api.js';
+import UserMenu from './components/UserMenu.jsx';
 
 export default function App() {
   const [ user, setUser ] = useState(null);
   const [ loading, setLoading ] = useState(localStorage.getItem("token") !== null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if(!localStorage.getItem("token")){
@@ -19,6 +21,7 @@ export default function App() {
   function logout(){
     localStorage.removeItem("token"); 
     setUser(null);
+    navigate('/');
   }
 
   if(loading) return <p>Loading...</p>
@@ -28,21 +31,21 @@ export default function App() {
       <header>
         <Link to='/' className="logo">Penned</Link>
         <nav>
+          <NavLink to='/' end className="nav-link">Home</NavLink>
           { user ? (
             <>
-              <Link to="/my-posts">My posts</Link>
-              <Link to="/posts/new">New post</Link>
-              <span>Logged in as {user.username}</span>
-              <button onClick={logout}>Log out</button>
+              <NavLink to="/my-posts" className="nav-link">My posts</NavLink>
+              <NavLink to="/posts/new" className="nav-link">New post</NavLink>
             </>
           ) : (
             <>
-              <Link to="/login">Log in</Link>
-              <Link to="/signup">Sign up</Link>
+              <NavLink to="/login" className="nav-link">Log in</NavLink>
+              <NavLink to="/signup" className="nav-link signup">Sign up</NavLink>
             </>
           )
           }
         </nav>
+        {user && <UserMenu user={user} onLogout={logout}/>}
       </header>
       <main>
         <Outlet context={{user, setUser}} />

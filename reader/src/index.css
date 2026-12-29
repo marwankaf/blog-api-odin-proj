@@ -2,37 +2,142 @@ body {
   font-family: system-ui, sans-serif;
   line-height: 1.6;
   color: #222;
+  margin: 0;
+}
+
+main {
   max-width: 680px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 16px 24px 96px;
 }
 
 header {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 24px;
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  border-bottom: 1px solid #ddd;
-  padding-bottom: 1rem;
-  margin-bottom: 1.5rem;
+  gap: 12px;
+}
+
+.logo {
+  margin-right: auto;
+  padding-top: 6px;
+  font-family: Sacramento, "Segoe Script", cursive;
+  font-size: 40px;
+  line-height: 1;
+  color:  #1d1d1f;
+  text-decoration: none;
 }
 
 nav {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  gap: 4px;
   align-items: center;
+  font-size: 14px;
 }
 
-.logo {
-  font-size: 1.25rem;
-  font-weight: bold;
-  color: inherit;
+.nav-link {
+  position: relative;
+  padding: 7px 12px;
+  color: #6e6e73;
   text-decoration: none;
+  transition: color 0.15s;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: calc((100% - 24px) * 0.2);
+  height: 1.5px;
+  border-radius: 1px;
+  background: #6e6e73;
+  transform: translateX(-50%) scaleX(0);
+  opacity: 0;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible,
+.nav-link.active {
+  color: #000;
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after,
+.nav-link.active::after {
+  transform: translateX(-50%) scaleX(1);
+  opacity: 1;
 }
 
 .post-list,
 .comments {
   list-style: none;
   padding: 0;
+}
+
+.signup {
+  font-weight: 600;
+}
+
+.user-menu {
+  position: relative;
+  padding-top: 3px;
+}
+
+.user-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 5px 4px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font: inherit;
+  font-size: 15.4px;
+  font-weight: 600;
+  color: #1d1d1f;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 101;
+  min-width: 150px;
+  padding: 4px;
+  border-radius: 6px;
+  background: #f6f6f7;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 4.5px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.user-button:hover,
+.user-button:focus-visible,
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: #ececee;
 }
 
 .post-list li {
@@ -184,4 +289,20 @@ textarea {
 
 .avatar svg {
   fill: #a1a1a6;
+}
+
+@media (max-width: 600px) {
+  header {
+    row-gap: 6px;
+  }
+
+  nav {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: -12px;
+  }
+
+  .user-menu {
+    order: 2;
+  }
 }
