@@ -1,4 +1,9 @@
+import { body, validationResult } from 'express-validator';
 import prisma from '../lib/prisma.js';
+
+export const validateComment =[
+    body("content").trim().notEmpty().withMessage("A comment can't be empty")
+]
 
 export async function getComments(req, res){
     const comments = await prisma.comment.findMany({
@@ -10,12 +15,14 @@ export async function getComments(req, res){
 }
 
 export async function createComment(req, res){
+    const errors = validationResult(req);
+
+    if(!errors.isEmpty()){
+        return res.status(400).json({ errors: errors.array().map((err) => err.msg)})
+    }
+
     const postId = Number(req.params.postId);
     const { content } = req.body;
-
-    if(!content){
-        return res.status(400).json({ message: "Content is required" });
-    }
     
     const post = await prisma.post.findUnique({ where: { id: postId }});
     
@@ -23,14 +30,20 @@ export async function createComment(req, res){
         return res.status(404).json({ message: "Post not found" });
     }
 
-    const comment = await prisma.comment.create({
-        data: { content, postId, authorId: req.user.id}
+    const comment = await prisma.comment.create({   
+        data: { content, postId, authorId: req.user.id},
+        include: { author: { select:{ username: true } }}
     });
 
     return res.status(201).json(comment);
 }
 
 export async function updateComment(req, res){
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array().map((e) => e.msg) });
+    }
+
     const id = Number(req.params.commentId);
     const existing = await prisma.comment.findUnique({
         where: { id },
@@ -47,7 +60,8 @@ export async function updateComment(req, res){
 
     const comment = await prisma.comment.update({
         where: { id },
-        data: { content: req.body.content }
+        data: { content: req.body.content, editedAt: new Date() },
+        include: { author: { select: { username: true } } }
     });
 
     res.json(comment);

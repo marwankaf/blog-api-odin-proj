@@ -75,12 +75,6 @@ nav {
   opacity: 1;
 }
 
-.post-list,
-.comments {
-  list-style: none;
-  padding: 0;
-}
-
 .signup {
   font-weight: 600;
 }
@@ -138,23 +132,6 @@ nav {
 .menu-item:hover,
 .menu-item:focus-visible {
   background: #ececee;
-}
-
-.post-list li {
-  margin-bottom: 1.5rem;
-}
-
-.post-list h2 {
-  margin: 0;
-}
-
-.comments li {
-  border-top: 1px solid #eee;
-  padding: 0.5rem 0;
-}
-
-.comments p {
-  margin: 0;
 }
 
 .meta {
@@ -289,6 +266,270 @@ textarea {
 
 .avatar svg {
   fill: #a1a1a6;
+}
+
+
+.comments-section {
+  margin-top: 56px;
+}
+
+.comments-title {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.muted {
+  margin: 0;
+  color: #6e6e73;
+}
+
+.no-comments {
+  margin-bottom: 32px;
+}
+
+.comment {
+  display: flex;
+  gap: 12px;
+}
+
+.comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-meta {
+  margin: 0;
+  font-size: 14px;
+}
+
+.comment-name {
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.author-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid #c7c7cc;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #3a3a3c;
+  vertical-align: 1px;
+}
+
+.comment-date {
+  font-size: 13px;
+  color: #6e6e73;
+}
+
+.comment-text {
+  margin: 4px 0 6px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #1d1d1f;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-actions,
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  margin: 6px -6px 0 0;
+}
+
+.comment-actions {
+  gap: 4px;
+}
+
+.ghost-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: #6e6e73;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.confirm {
+  gap: 4px 6px;
+  font-size: 13px;
+  color: #3a3a3c;
+}
+
+.confirm span {
+  margin-right: 4px;
+}
+
+.confirm button {
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.confirm .confirm-yes {
+  font-weight: 500;
+  color: #b80012;
+}
+
+.ghost-button:hover,
+.ghost-button:focus-visible,
+.confirm button:hover,
+.confirm button:focus-visible {
+  background: #ececee;
+}
+
+.comment-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  max-height: 200px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #1d1d1f;
+  resize: none;
+  field-sizing: content;
+  overflow-y: auto;
+}
+
+.comment-input:focus {
+  outline: none;
+}
+
+.comment-input::placeholder {
+  color: #6e6e73;
+}
+
+.edit-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding-right: 32%;
+}
+
+.hint {
+  font-size: 12px;
+  color: #6e6e73;
+}
+
+.send-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #1d1d1f;
+  cursor: pointer;
+  transition: color 0.15s, opacity 0.15s, visibility 0.15s;
+}
+
+.send-button:hover,
+.send-button:focus-visible {
+  color: #000;
+}
+
+.send-button svg {
+  transition: transform 0.15s;
+}
+
+.send-button:hover svg,
+.send-button:focus-visible svg {
+  transform: translate(2px, -2px);
+}
+
+.send-button.hidden {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: none;
+}
+
+.comment-form .avatar {
+  margin-top: 2px;
+}
+
+.comment-form-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-form .comment-input {
+  margin: 0;
+  padding: 8px 0 2px;
+  line-height: 1.5;
+}
+
+.post-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 27%;
+}
+
+.comment-body .error,
+.comment-form .error {
+  margin: 4px 0;
+  font-size: 14px;
+}
+
+.login-link {
+  margin-left: -8px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+  color: #1d1d1f;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.login-link:hover,
+.login-link:focus-visible {
+  background: #ececee;
 }
 
 @media (max-width: 600px) {

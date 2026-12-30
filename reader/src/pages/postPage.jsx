@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { Link, useParams, useOutletContext } from 'react-router';
 import DOMPurify from "dompurify";
 import { apiFetch } from '../api.js';
+import Avatar from '../components/Avatar.jsx';
+import Comment from '../components/Comment.jsx';
+import { SendIcon } from '../components/Icons.jsx';
 
 export default function PostPage(){
     const { id } = useParams();
@@ -10,7 +13,8 @@ export default function PostPage(){
     const [ comments, setComments ] = useState([]);
     const [ error, setError ] = useState(null);
     const [ content, setContent ] = useState("");
-    const [ formError, setFormError ] = useState(null)
+    const [ formError, setFormError ] = useState(null);
+    const [ typing, setTyping ] = useState(false);
 
     useEffect(() => {
         apiFetch(`/posts/${id}`)
@@ -23,66 +27,109 @@ export default function PostPage(){
 
     async function handleSubmit(e){
         e.preventDefault();
+        if(content.trim() === "") return;
         setFormError(null);
         try {
           const comment = await apiFetch(`/posts/${id}/comments`, {
             method: "POST",
             body: JSON.stringify({ content }),
           });
-          setComments([
-            ...comments,
-           {...comment, author: {username: user.username}}
-          ]);
+          setComments((list) => [...list, comment]);
           setContent("");
         } catch(err){
             setFormError(err.message);
         }
+    } 
+
+     function handleKeyDown(e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        e.target.form.requestSubmit();
+      } else if (e.key === "Escape") {
+        e.target.blur();
+      }
+    }
+
+    function handleBlur(e) {
+      if (!e.currentTarget.contains(e.relatedTarget)) {
+        setTyping(false);
+      }
+    }
+
+    function replaceComment(updated) {
+      setComments((list) => list.map((c) => (c.id === updated.id ? updated : c)));
+    }
+
+    function removeComment(commentId) {
+      setComments((list) => list.filter((c) => c.id !== commentId));
     }
 
     if(error) return <p className='error'>{error}</p>;
     if(!post) return <p>Loading...</p>;
 
-    return(
-        <article>
-            <h1>{post.title}</h1>
-            <p className='meta'>
-                by {post.author.username} on {new Date(post.createdAt).toLocaleDateString()}
+    const showPost = typing && content.trim() !== "";
+
+    return (
+      <article>
+        <h1>{post.title}</h1>
+        <p className="meta">
+          by {post.author.username} on {new Date(post.createdAt).toLocaleDateString()}
+        </p>
+        <div className="content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }} />
+
+        <section className="comments-section">
+          <h2 className="comments-title">Comments · {comments.length}</h2>
+
+          {comments.length === 0 ? (
+            <p className="muted no-comments">No comments yet. Be the first to write one.</p>
+          ) : (
+            <ul className="comments">
+              {comments.map((comment) => (
+                <Comment
+                  key={comment.id}
+                  comment={comment}
+                  postId={id}
+                  isOwn={user?.id === comment.authorId}
+                  isPostAuthor={comment.authorId === post.authorId}
+                  onSaved={replaceComment}
+                  onDeleted={removeComment}
+                />
+              ))}
+            </ul>
+          )}
+
+          {user ? (
+            <form className="comment-form" onSubmit={handleSubmit} onFocus={() => setTyping(true)} onBlur={handleBlur}>
+              <Avatar size={36} />
+              <div className="comment-form-main">
+                <textarea
+                  className="comment-input"
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Write a comment"
+                  aria-label="Write a comment"
+                />
+                {formError && <p className="error">{formError}</p>}
+                <div className="post-row">
+                  <button
+                    type="submit"
+                    className={showPost ? "send-button" : "send-button hidden"}
+                    onMouseDown={(e) => e.preventDefault()}
+                    title="Post (Ctrl+Enter)"
+                  >
+                    Post
+                    <SendIcon />
+                  </button>
+                </div>
+              </div>
+            </form>
+          ) : (
+            <p className="muted">
+              <Link to="/login" className="login-link">Log in</Link> to write a comment.
             </p>
-            <div className="content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }} />
-
-            <h2>Comments {comments.length}</h2>
-            { comments.length === 0 && <p>No comments yet.</p>}
-
-             <ul className="comments">
-               {comments.map((comment) => (
-                 <li key={comment.id}>
-                   <p>{comment.content}</p>
-                   <p className="meta">
-                     {comment.author.username}, {new Date(comment.createdAt).toLocaleDateString()}
-                  </p>
-                 </li>
-                ))}
-             </ul>
-
-             {user ? (
-               <form onSubmit={handleSubmit}>
-
-                 {formError && <p className='error'>{formError}</p>}
-                 <textarea
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    placeholder='write a comment'
-                    required
-                 />
-                 <button type='submit'>Post comment</button>
-            
-               </form>
-             ) : (
-              <p>
-                <Link to='/login'>Log in</Link> to comment
-              </p>
-             )
-            }
-        </article>
+          )}
+        </section>
+      </article>
     );
 }
