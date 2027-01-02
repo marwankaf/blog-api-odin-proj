@@ -18,6 +18,8 @@ model User {
   passwordHash String
   createdAt    DateTime  @default(now())
   role         Role      @default(USER)
+  avatarUrl    String?
+  avatarId     String?
   posts        Post[]
   comments     Comment[]
 }

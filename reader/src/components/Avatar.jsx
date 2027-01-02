@@ -1,4 +1,8 @@
-export default function Avatar({ size = 26}) {
+export default function Avatar({ url, size = 26}) {
+    if(url){
+        return <img className="avatar" src={url} alt="" style={{ width: size, height: size }} />;
+    }
+    
     return (
         <span className="avatar" style={{ width: size, height: size}} aria-hidden="true">
             <svg viewBox="0 0 24 24" width={size * 0.85} height={size * 0.85}>

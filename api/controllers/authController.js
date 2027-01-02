@@ -67,6 +67,15 @@ export async function login(req, res){
     res.json({ token });
 }
 
-export function me(req, res){
-    res.json(req.user);
+export async function me(req, res){
+    const user = await prisma.user.findUnique({
+        where: { id: req.user.id },
+        select: { id: true, username: true, role: true, avatarUrl: true }
+    })
+
+    if(!user){
+        return res.status(401).json({ message: "Your log in is invalid or expired"});
+    }
+
+    res.json(user);
 }

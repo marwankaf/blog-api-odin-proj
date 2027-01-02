@@ -11,7 +11,7 @@ export async function getPosts(req,res){
     const posts = await prisma.post.findMany({
         where,
         orderBy: { createdAt: "desc"},
-        include: { author: { select: {username: true}}}
+        include: { author: { select: {username: true, avatarUrl: true}}}
     });
     res.json(posts)
 }
@@ -19,7 +19,7 @@ export async function getPosts(req,res){
 export async function getPost(req,res){
     const post = await prisma.post.findUnique({
         where: { id: Number(req.params.id)},
-        include: { author: { select: {username: true } }},
+        include: { author: { select: {username: true, avatarUrl: true } }},
     });
     
     if(!post){

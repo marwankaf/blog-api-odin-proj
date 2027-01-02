@@ -29,7 +29,7 @@ export default function PostList() {
                   <Link to={`/posts/${post.id}`} className="card">
                     <h2 className="card-title">{post.title}</h2> 
                     <p className="meta">
-                      <Avatar />
+                      <Avatar url={post.author.avatarUrl}/>
                       {post.author.username} · {formatDate(post.createdAt)} · {readingTime(post.content)}
                     </p>
                     <p className="preview">{toPlainText(post.content)}</p>

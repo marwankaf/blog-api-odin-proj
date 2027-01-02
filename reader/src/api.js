@@ -1,9 +1,12 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
 export async function apiFetch(path, options = {}){
-    const headers = { "content-type": "application/json"};
+    const headers = {};
     const token = localStorage.getItem("token");
 
+    if(!(options.body instanceof FormData)){
+        headers["content-type"] = "application/json"
+    }
     if(token){
         headers.authorization = `Bearer ${token}`;
     }

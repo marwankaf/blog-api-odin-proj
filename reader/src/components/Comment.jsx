@@ -104,7 +104,7 @@ export default function Comment({ comment, postId, isOwn, isPostAuthor, onSaved,
 
      return (
         <li className="comment" ref={boxRef}>
-        <Avatar size={36} />
+        <Avatar url={comment.author.avatarUrl} size={36} />
         <div className="comment-body">
             <p className="comment-meta">
             <span className="comment-name">{comment.author.username}</span>

@@ -39,7 +39,7 @@ export default function UserMenu({ user, onLogout }) {
               aria-expanded={open}
             >
                 {user.username}
-                <Avatar size={28} />
+                <Avatar url={user.avatarUrl} size={28} />
             </button>
 
             {open && (

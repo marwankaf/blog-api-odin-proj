@@ -9,7 +9,7 @@ export async function getComments(req, res){
     const comments = await prisma.comment.findMany({
         where: { postId: Number(req.params.postId) },
         orderBy: { createdAt: "asc" },
-        include: { author: { select: { username: true }}}
+        include: { author: { select: { username: true, avatarUrl: true }}}
     });
     res.json(comments);
 }
@@ -32,7 +32,7 @@ export async function createComment(req, res){
 
     const comment = await prisma.comment.create({   
         data: { content, postId, authorId: req.user.id},
-        include: { author: { select:{ username: true } }}
+        include: { author: { select:{ username: true, avatarUrl: true} }}
     });
 
     return res.status(201).json(comment);
@@ -61,7 +61,7 @@ export async function updateComment(req, res){
     const comment = await prisma.comment.update({
         where: { id },
         data: { content: req.body.content, editedAt: new Date() },
-        include: { author: { select: { username: true } } }
+        include: { author: { select: { username: true, avatarUrl: true } } }
     });
 
     res.json(comment);

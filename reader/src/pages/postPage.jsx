@@ -5,6 +5,7 @@ import { apiFetch } from '../api.js';
 import Avatar from '../components/Avatar.jsx';
 import Comment from '../components/Comment.jsx';
 import { SendIcon } from '../components/Icons.jsx';
+import { formatDate } from '../text.js';
 
 export default function PostPage(){
     const { id } = useParams();
@@ -72,9 +73,13 @@ export default function PostPage(){
     return (
       <article>
         <h1>{post.title}</h1>
-        <p className="meta">
-          by {post.author.username} on {new Date(post.createdAt).toLocaleDateString()}
-        </p>
+        <div className='byline'>
+          <Avatar url={post.author.avatarUrl} size={52} />
+          <div>
+            <p className='byline-name'>{post.author.username}</p>
+            <p className='byline-date'>{formatDate(post.createdAt)}</p>
+          </div>
+        </div>
         <div className="content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }} />
 
         <section className="comments-section">
@@ -100,7 +105,7 @@ export default function PostPage(){
 
           {user ? (
             <form className="comment-form" onSubmit={handleSubmit} onFocus={() => setTyping(true)} onBlur={handleBlur}>
-              <Avatar size={36} />
+              <Avatar url={user.avatarUrl} size={36} />
               <div className="comment-form-main">
                 <textarea
                   className="comment-input"

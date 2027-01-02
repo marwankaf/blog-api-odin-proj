@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { apiFetch } from '../api.js';
 import { toPlainText, formatDate } from '../text.js';
+import ProfileHeader from '../components/ProfileHeader.jsx';
 
 export default function MyPosts() {
-    const { user } = useOutletContext();
+    const { user, setUser } = useOutletContext();
     const [ posts, setPosts ] = useState([]);
     const [ loading, setLoading ] = useState(true);
     const [ error, setError ] = useState(null);
@@ -48,7 +49,7 @@ export default function MyPosts() {
 
     return (
         <>
-          <h1>My posts</h1>
+          <ProfileHeader user={user} setUser={setUser} postCount={posts.length} />
           {error && <p className='error'>{error}</p>}
           {posts.length === 0 && <p>You have no posts yet.</p>}
 
